@@ -1,0 +1,84 @@
+schema_version: 1
+
+context:
+  version: "1.0.8"
+
+package:
+  name: bzip2
+  version: ${{ version }}
+
+source:
+  url: https://gitlab.com/bzip2/bzip2/-/archive/bzip2-${{ version }}/bzip2-bzip2-${{ version }}.tar.gz
+  sha256: db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df
+  patches:
+    - patches/0001-cross.patch
+    - patches/0002-Windows-Make-library-name-lowercase.patch
+    - patches/0003-Windows-Add-dyn-lib-build-rename-libbz2_static.patch
+
+build:
+  number: 11
+
+requirements:
+  build:
+    - ${{ stdlib('c') }}
+    - ${{ compiler('c') }}
+    - if: unix
+      then: make
+  run_exports:
+    - ${{ pin_subpackage('bzip2') }}
+
+tests:
+  - package_contents:
+      bin:
+        - if: unix
+          then:
+            - bunzip2
+            - bzcat
+            - bzcmp
+            - bzdiff
+            - bzegrep
+            - bzfgrep
+            - bzgrep
+            - bzip2recover
+            - bzip2
+            - bzless
+            - bzmore
+      include:
+        - bzlib.h
+      lib:
+        - if: unix
+          then: bz2
+      files:
+        - if: unix
+          then:
+            - lib/libbz2.a
+        - if: win
+          then:
+            - Library/bin/libbz2.dll
+            - Library/lib/bzip2.lib
+            - Library/lib/bzip2_static.lib
+            - Library/lib/libbz2.lib
+            - Library/lib/libbz2_static.lib
+  - script:
+      - if: unix
+        then: bzip2 --help
+
+about:
+  license_file: LICENSE
+  license: bzip2-1.0.6
+  summary: high-quality data compressor
+  description: |
+    Bzip2 is a freely available high-quality data compressor. It typically
+    compresses files to within 10% to 15% of the best available techniques,
+    whilst being around twice as fast at compression and six times faster
+    at decompression.
+  homepage: https://gitlab.com/bzip2/bzip2
+  repository: https://gitlab.com/bzip2/bzip2
+
+extra:
+  recipe-maintainers:
+    - jakirkham
+    - pelson
+    - msarahan
+    - isuruf
+    - mbargull
