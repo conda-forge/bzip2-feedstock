@@ -4,6 +4,15 @@ REM Build step
 nmake -f makefile.msc lib || exit 1
 
 REM Install step
+if not exist "%LIBRARY_INC%" (
+  mkdir "%LIBRARY_INC%" || exit /b 1
+)
+if not exist "%LIBRARY_LIB%" (
+  mkdir "%LIBRARY_LIB%" || exit /b 1
+)
+if not exist "%LIBRARY_BIN%" (
+  mkdir "%LIBRARY_BIN%" || exit /b 1
+)
 copy bzlib.h %LIBRARY_INC% || exit 1
 copy libbz2_static.lib %LIBRARY_LIB% || exit 1
 copy libbz2.lib %LIBRARY_LIB% || exit 1
